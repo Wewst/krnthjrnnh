@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover">
+    <title>NAKUR SYSTEM</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        :root {
+            --black: #000000;
+            --white: #ffffff;
+            --gray-100: #1a1a1a;
+            --gray-200: #2a2a2a;
+            --gray-300: #333333;
+            --gray-400: #4a4a4a;
+            --gray-500: #666666;
+            --gray-600: #999999;
+            --deep-blue: #1a237e;
+            --dark-blue: #283593;
+            --positive: #ffffff;
+            --negative: #ffffff;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes spring {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            line-height: 1.5;
+            padding: 0;
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            touch-action: pan-y;
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--black);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .loading-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 24px;
+            object-fit: cover;
+            animation: float 3s ease-in-out infinite, pulse 2s ease-in-out infinite;
+            margin-bottom: 24px;
+        }
+
+        .loading-text {
+            color: var(--gray-600);
+            font-size: 15px;
+            font-weight: 500;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--gray-200);
+            padding: 12px 16px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--white);
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            padding: 16px;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--black);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px 20px;
+            background: var(--gray-100);
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            color: var(--white);
+            font-size: 15px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .tab:active::before {
+            left: 100%;
+        }
+
+        .tab.active {
+            background: var(--deep-blue);
+            border-color: var(--deep-blue);
+            color: var(--white);
+            transform: scale(0.98);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 16px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .search-section {
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 14px 16px;
+            background: var(--gray-100);
+            border: 1px solid var(--gray-200);
+            border-radius: 16px;
+            font-size: 16px;
+            color: var(--white);
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+        }
+
+        .search-input:focus {
+            border-color: var(--deep-blue);
+            background: var(--gray-200);
+            transform: scale(1.02);
+        }
+
+        .search-input::placeholder {
+            color: var(--gray-600);
+        }
+
+        .search-results {
+            background: var(--gray-100);
+            border-radius: 16px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            border: 1px solid var(--gray-200);
+            animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .search-results.active {
+            display: block;
+        }
+
+        .search-result-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--gray-200);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .search-result-item:active {
+            background: var(--gray-200);
+            transform: scale(0.98);
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: var(--deep-blue);
+            color: var(--white);
+        }
+
+        .btn-positive {
+            background: var(--gray-200);
+            color: var(--white);
+            border: 1px solid var(--gray-300);
+        }
+
+        .btn-positive::after {
+            content: '✓';
+            font-size: 18px;
+        }
+
+        .btn-negative {
+            background: var(--gray-200);
+            color: var(--white);
+            border: 1px solid var(--gray-300);
+        }
+
+        .btn-negative::after {
+            content: '✗';
+            font-size: 18px;
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--white);
+            border: 1px solid var(--gray-300);
+        }
+
+        .top-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .top-card {
+            background: rgba(26, 35, 126, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid var(--gray-200);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .top-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--deep-blue);
+        }
+
+        .top-card h2 {
+            color: var(--white);
+            margin-bottom: 16px;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .top-card h2::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: var(--deep-blue);
+            border-radius: 2px;
+        }
+
+        .top-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            background: rgba(42, 42, 42, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--gray-200);
+        }
+
+        .top-item:active {
+            transform: scale(0.97);
+            background: rgba(42, 42, 42, 0.8);
+        }
+
+        .top-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .top-item .rank {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--deep-blue);
+            min-width: 32px;
+            text-align: center;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--gray-200);
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: 4px;
+            font-size: 15px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-link {
+            color: var(--gray-600);
+            text-decoration: none;
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: block;
+        }
+
+        .rating-badge {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .rating-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .rating-positive {
+            color: var(--white);
+        }
+
+        .rating-positive::before {
+            content: '↑';
+            color: var(--deep-blue);
+            font-size: 16px;
+        }
+
+        .rating-negative {
+            color: var(--white);
+        }
+
+        .rating-negative::before {
+            content: '↓';
+            color: var(--gray-500);
+            font-size: 16px;
+        }
+
+        .rating-total {
+            color: var(--deep-blue);
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .rating-total::before {
+            content: '★';
+            margin-right: 4px;
+        }
+
+        .participants-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .participant-card {
+            background: rgba(26, 26, 26, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 16px;
+            border: 1px solid var(--gray-200);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .participant-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(26, 35, 126, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .participant-card:active::before {
+            left: 100%;
+        }
+
+        .participant-card:active {
+            transform: scale(0.98);
+            background: rgba(26, 26, 26, 0.8);
+        }
+
+        .participant-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .participant-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            overflow: auto;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            margin: 0;
+            padding: 20px;
+            border-radius: 24px 24px 0 0;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-top: 1px solid var(--gray-200);
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .modal-drag-handle {
+            width: 40px;
+            height: 4px;
+            background: var(--gray-400);
+            border-radius: 2px;
+            margin: -10px auto 16px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .modal-header h2 {
+            color: var(--white);
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .close {
+            color: var(--gray-600);
+            font-size: 32px;
+            font-weight: 300;
+            cursor: pointer;
+            transition: all 0.2s ease-out;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .close:active {
+            background: var(--gray-200);
+            transform: scale(0.9) rotate(90deg);
+        }
+
+        .review-form {
+            margin-bottom: 24px;
+            padding: 16px;
+            background: rgba(42, 42, 42, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid var(--gray-200);
+        }
+
+        .review-form textarea {
+            width: 100%;
+            padding: 12px;
+            background: var(--gray-100);
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            min-height: 100px;
+            margin-bottom: 12px;
+            outline: none;
+            color: var(--white);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .review-form textarea:focus {
+            border-color: var(--deep-blue);
+            transform: scale(1.01);
+        }
+
+        .review-form textarea::placeholder {
+            color: var(--gray-600);
+        }
+
+        .review-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .review-buttons .btn {
+            width: 100%;
+        }
+
+        .reviews-list {
+            margin-top: 20px;
+        }
+
+        .reviews-list h3 {
+            color: var(--white);
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .review-item {
+            padding: 14px;
+            margin-bottom: 12px;
+            background: rgba(42, 42, 42, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border-left: 3px solid var(--deep-blue);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .review-item.positive {
+            border-left-color: var(--deep-blue);
+        }
+
+        .review-item.negative {
+            border-left-color: var(--gray-500);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .review-author {
+            font-weight: 600;
+            color: var(--deep-blue);
+            font-size: 15px;
+        }
+
+        .review-date {
+            color: var(--gray-600);
+            font-size: 13px;
+        }
+
+        .review-text {
+            color: var(--white);
+            line-height: 1.5;
+            font-size: 15px;
+        }
+
+        .no-reviews {
+            text-align: center;
+            color: var(--gray-600);
+            padding: 24px;
+            font-size: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray-600);
+            font-size: 15px;
+        }
+
+        .error {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+            padding: 14px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 3px solid var(--gray-500);
+            font-size: 14px;
+        }
+
+        .user-profile-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: rgba(42, 42, 42, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid var(--gray-200);
+        }
+
+        .user-profile-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--gray-200);
+            flex-shrink: 0;
+        }
+
+        .user-profile-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-profile-info h3 {
+            color: var(--white);
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--black);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-400);
+            border-radius: 2px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-500);
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                max-width: 600px;
+                margin: 0 auto;
+            }
+
+            .top-section {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .modal-content {
+                border-radius: 24px;
+                max-width: 500px;
+                margin: auto;
+            }
+
+            .modal.active {
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <img src="https://sun9-78.userapi.com/s/v1/ig2/vKhX7LvLN3hCazDkH3dRrGF1nEK44njK2dxYD6_Yj408kQUp3ZPnXrYIgO0Y87GSp7ZbaDl9kAMTEfvEtTyK3Zn3.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,960x960&from=bu&cs=960x0" alt="Loading" class="loading-image">
+        <div class="loading-text">Загрузка...</div>
+    </div>
+
+    <div class="container" id="mainContainer" style="display: none;">
+        <div class="header">
+            <h1>NAKUR SYSTEM</h1>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('main')">Главная</div>
+            <div class="tab" onclick="switchTab('tops')">Топы</div>
+        </div>
+
+        <div class="tab-content active" id="mainTab">
+            <div class="search-section">
+                <div class="search-box">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Поиск по имени или username...">
+                    <button class="btn btn-primary" onclick="searchUsers()">Поиск</button>
+                </div>
+                <div class="search-results" id="searchResults"></div>
+            </div>
+
+            <div class="participants-section">
+                <div class="participants-list" id="participantsList">
+                    <div class="loading">Загрузка участников...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="topsTab">
+            <div class="top-section">
+                <div class="top-card">
+                    <h2>Красавчики</h2>
+                    <div id="topPositive"></div>
+                </div>
+                <div class="top-card">
+                    <h2>Хуесосы</h2>
+                    <div id="topNegative"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-drag-handle"></div>
+            <div class="modal-header">
+                <h2 id="modalUserName">Профиль участника</h2>
+                <span class="close" onclick="closeModal()">×</span>
+            </div>
+            <div id="modalUserContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация Telegram Web App
+        let tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+        }
+
+        // Конфигурация
+        const CONFIG = {
+            API_URL: 'https://nacur.onrender.com/api',
+            ADMIN_CHAT_IDS: ['920945194', '8050542983'],
+            SPAM_THRESHOLD: 10,
+            SPAM_TIME_WINDOW: 60000
+        };
+
+        // Хранилище данных
+        let users = [];
+        let reviews = {};
+        let currentUserId = null;
+        let currentUserChatId = null;
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', async () => {
+            initTelegramUser();
+            await loadData();
+            setupEventListeners();
+            hideLoading();
+        });
+
+        // Скрытие экрана загрузки
+        function hideLoading() {
+            setTimeout(() => {
+                const loadingScreen = document.getElementById('loadingScreen');
+                const mainContainer = document.getElementById('mainContainer');
+                loadingScreen.classList.add('hidden');
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    mainContainer.style.display = 'block';
+                }, 500);
+            }, 1500);
+        }
+
+        // Инициализация пользователя из Telegram
+        function initTelegramUser() {
+            if (tg && tg.initDataUnsafe?.user) {
+                const user = tg.initDataUnsafe.user;
+                currentUserId = String(user.id);
+                currentUserChatId = String(user.id);
+            } else {
+                currentUserId = '1';
+                currentUserChatId = '1';
+            }
+        }
+
+        // Переключение вкладок
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            if (tabName === 'main') {
+                document.querySelectorAll('.tab')[0].classList.add('active');
+                document.getElementById('mainTab').classList.add('active');
+            } else {
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                document.getElementById('topsTab').classList.add('active');
+                updateTopLists();
+            }
+
+            if (tg && tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+        }
+
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    searchUsers();
+                }
+            });
+
+            window.onclick = (event) => {
+                const modal = document.getElementById('userModal');
+                if (event.target === modal) {
+                    closeModal();
+                }
+            };
+
+            // Закрытие модального окна свайпом
+            let startY = 0;
+            let currentY = 0;
+            const modalContent = document.querySelector('.modal-content');
+            
+            modalContent?.addEventListener('touchstart', (e) => {
+                startY = e.touches[0].clientY;
+            });
+
+            modalContent?.addEventListener('touchmove', (e) => {
+                currentY = e.touches[0].clientY;
+                const diff = currentY - startY;
+                if (diff > 0) {
+                    modalContent.style.transform = `translateY(${diff}px)`;
+                }
+            });
+
+            modalContent?.addEventListener('touchend', () => {
+                if (currentY - startY > 100) {
+                    closeModal();
+                }
+                modalContent.style.transform = '';
+            });
+        }
+
+        // Загрузка данных
+        async function loadData() {
+            try {
+                // Загрузка пользователей
+                const usersResponse = await fetch(`${CONFIG.API_URL}/users`);
+                users = await usersResponse.json();
+
+                // Загрузка отзывов
+                const reviewsResponse = await fetch(`${CONFIG.API_URL}/reviews`);
+                reviews = await reviewsResponse.json();
+
+                displayParticipants();
+                updateTopLists();
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+                document.getElementById('participantsList').innerHTML = 
+                    '<div class="error">Ошибка загрузки данных. Проверьте подключение к серверу.</div>';
+            }
+        }
+
+        // Отображение участников
+        function displayParticipants() {
+            const list = document.getElementById('participantsList');
+            
+            if (users.length === 0) {
+                list.innerHTML = '<div class="loading">Участники не найдены</div>';
+                return;
+            }
+
+            const sortedUsers = [...users].sort((a, b) => {
+                const ratingA = getUserRating(getUserId(a));
+                const ratingB = getUserRating(getUserId(b));
+                return ratingB.total - ratingA.total;
+            });
+
+            list.innerHTML = sortedUsers.map((user, index) => {
+                const userId = getUserId(user);
+                const rating = getUserRating(userId);
+                const fullName = `${user.first_name} ${user.last_name || ''}`.trim();
+                const profileLink = user.username ? `https://t.me/${user.username}` : `tg://user?id=${userId}`;
+
+                return `
+                    <div class="participant-card" onclick="openUserModal('${userId}')" style="animation-delay: ${index * 0.03}s">
+                        <div class="participant-header">
+                            <img src="${user.photo_100 || user.photo_url || 'https://via.placeholder.com/100'}" alt="${fullName}" class="avatar" onerror="this.src='https://via.placeholder.com/100'">
+                            <div class="participant-details">
+                                <div class="user-name">${fullName}</div>
+                                ${user.username ? `<a href="${profileLink}" target="_blank" class="user-link" onclick="event.stopPropagation()">@${user.username}</a>` : ''}
+                            </div>
+                        </div>
+                        <div class="rating-badge">
+                            <span class="rating-item rating-positive">${rating.positive}</span>
+                            <span class="rating-item rating-negative">${rating.negative}</span>
+                            <span class="rating-total">${rating.total}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getUserId(user) {
+            return String(user.chat_id || user.id);
+        }
+
+        function getUserRating(userId) {
+            const userReviews = reviews[userId] || {};
+            let positive = 0;
+            let negative = 0;
+
+            Object.values(userReviews).forEach(review => {
+                if (review.type === 'positive') positive++;
+                else if (review.type === 'negative') negative++;
+            });
+
+            return {
+                positive,
+                negative,
+                total: positive - negative
+            };
+        }
+
+        function updateTopLists() {
+            const usersWithRating = users.map(user => ({
+                ...user,
+                rating: getUserRating(getUserId(user))
+            }));
+
+            const topPositive = [...usersWithRating]
+                .sort((a, b) => b.rating.total - a.rating.total)
+                .slice(0, 3);
+
+            const topNegative = [...usersWithRating]
+                .sort((a, b) => a.rating.total - b.rating.total)
+                .slice(0, 3);
+
+            displayTopList('topPositive', topPositive);
+            displayTopList('topNegative', topNegative);
+        }
+
+        function displayTopList(containerId, topUsers) {
+            const container = document.getElementById(containerId);
+            
+            if (topUsers.length === 0) {
+                container.innerHTML = '<div class="no-reviews">Нет данных</div>';
+                return;
+            }
+
+            container.innerHTML = topUsers.map((user, index) => {
+                const userId = getUserId(user);
+                const fullName = `${user.first_name} ${user.last_name || ''}`.trim();
+                const profileLink = user.username ? `https://t.me/${user.username}` : `tg://user?id=${userId}`;
+                const ranks = ['1', '2', '3'];
+
+                return `
+                    <div class="top-item" onclick="openUserModal('${userId}')" style="animation-delay: ${index * 0.1}s">
+                        <span class="rank">${ranks[index]}</span>
+                        <img src="${user.photo_100 || user.photo_url || 'https://via.placeholder.com/100'}" alt="${fullName}" class="avatar" onerror="this.src='https://via.placeholder.com/100'">
+                        <div class="user-info">
+                            <div class="user-name">${fullName}</div>
+                            ${user.username ? `<a href="${profileLink}" target="_blank" class="user-link" onclick="event.stopPropagation()">@${user.username}</a>` : ''}
+                        </div>
+                        <div class="rating-badge">
+                            <span class="rating-item rating-positive">${user.rating.positive}</span>
+                            <span class="rating-item rating-negative">${user.rating.negative}</span>
+                            <span class="rating-total">${user.rating.total}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function searchUsers() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const resultsContainer = document.getElementById('searchResults');
+
+            if (!query) {
+                resultsContainer.classList.remove('active');
+                return;
+            }
+
+            const filtered = users.filter(user => {
+                const fullName = `${user.first_name} ${user.last_name || ''}`.toLowerCase();
+                const username = (user.username || '').toLowerCase();
+                return fullName.includes(query) || username.includes(query);
+            });
+
+            if (filtered.length === 0) {
+                resultsContainer.innerHTML = '<div class="search-result-item">Ничего не найдено</div>';
+            } else {
+                resultsContainer.innerHTML = filtered.map(user => {
+                    const userId = getUserId(user);
+                    const fullName = `${user.first_name} ${user.last_name || ''}`.trim();
+                    const profileLink = user.username ? `https://t.me/${user.username}` : `tg://user?id=${userId}`;
+                    return `
+                        <div class="search-result-item" onclick="openUserModal('${userId}'); document.getElementById('searchResults').classList.remove('active');">
+                            <img src="${user.photo_100 || user.photo_url || 'https://via.placeholder.com/100'}" alt="${fullName}" class="avatar" onerror="this.src='https://via.placeholder.com/100'">
+                            <div class="user-info">
+                                <div class="user-name">${fullName}</div>
+                                ${user.username ? `<a href="${profileLink}" target="_blank" class="user-link" onclick="event.stopPropagation()">@${user.username}</a>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            resultsContainer.classList.add('active');
+        }
+
+        async function openUserModal(userId) {
+            const user = users.find(u => getUserId(u) === userId);
+            if (!user) return;
+
+            const rating = getUserRating(userId);
+            const fullName = `${user.first_name} ${user.last_name || ''}`.trim();
+            const profileLink = user.username ? `https://t.me/${user.username}` : `tg://user?id=${userId}`;
+            const userReviews = reviews[userId] || {};
+            const reviewsList = Object.values(userReviews);
+
+            const existingReview = userReviews[currentUserId];
+            const canReview = !existingReview || existingReview.type === 'negative';
+
+            document.getElementById('modalUserName').textContent = fullName;
+            
+            const content = `
+                <div class="user-profile-header">
+                    <img src="${user.photo_100 || user.photo_url || 'https://via.placeholder.com/100'}" alt="${fullName}" class="user-profile-avatar" onerror="this.src='https://via.placeholder.com/100'">
+                    <div class="user-profile-info">
+                        <h3>${fullName}</h3>
+                        ${user.username ? `<a href="${profileLink}" target="_blank" class="user-link">@${user.username}</a>` : ''}
+                        <div class="rating-badge" style="margin-top: 10px;">
+                            <span class="rating-item rating-positive">${rating.positive}</span>
+                            <span class="rating-item rating-negative">${rating.negative}</span>
+                            <span class="rating-total">${rating.total}</span>
+                        </div>
+                    </div>
+                </div>
+
+                ${canReview ? `
+                    <div class="review-form">
+                        <textarea id="reviewText" placeholder="Оставьте отзыв (необязательно)"></textarea>
+                        <div class="review-buttons">
+                            <button class="btn btn-positive" onclick="submitReview('${userId}', 'positive')">
+                                Положительный отзыв
+                            </button>
+                            <button class="btn btn-negative" onclick="submitReview('${userId}', 'negative')">
+                                Отрицательный отзыв
+                            </button>
+                        </div>
+                    </div>
+                ` : `
+                    <div class="review-form">
+                        <p style="margin-bottom: 15px; color: var(--gray-600); font-size: 14px;">Вы уже оставили отзыв этому пользователю.</p>
+                        ${existingReview.type === 'negative' ? `
+                            <button class="btn btn-positive" onclick="changeReviewToPositive('${userId}')">
+                                Изменить на положительный
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-secondary" onclick="deleteReview('${userId}')" style="margin-top: 10px;">
+                            Удалить отзыв
+                        </button>
+                    </div>
+                `}
+
+                <div class="reviews-list">
+                    <h3>Отзывы (${reviewsList.length})</h3>
+                    ${reviewsList.length === 0 ? '<div class="no-reviews">Пока нет отзывов</div>' : ''}
+                    ${reviewsList.map((review, index) => {
+                        const reviewUser = users.find(u => getUserId(u) === review.authorId);
+                        const reviewUserName = reviewUser ? `${reviewUser.first_name} ${reviewUser.last_name || ''}`.trim() : 'Неизвестный';
+                        const reviewDate = new Date(review.date).toLocaleDateString('ru-RU');
+                        return `
+                            <div class="review-item ${review.type}" style="animation-delay: ${index * 0.05}s">
+                                <div class="review-header">
+                                    <span class="review-author">${reviewUserName}</span>
+                                    <span class="review-date">${reviewDate}</span>
+                                </div>
+                                ${review.text ? `<div class="review-text">${review.text}</div>` : ''}
+                                ${review.authorId === currentUserId ? `
+                                    <button class="btn btn-secondary" onclick="deleteReview('${userId}')" style="margin-top: 10px; padding: 10px 16px; font-size: 14px;">
+                                        Удалить мой отзыв
+                                    </button>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            document.getElementById('modalUserContent').innerHTML = content;
+            const modal = document.getElementById('userModal');
+            modal.classList.add('active');
+            
+            if (tg && tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('userModal');
+            modal.classList.remove('active');
+            
+            if (tg && tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+        }
+
+        async function submitReview(userId, type) {
+            if (checkSpam()) {
+                if (tg && tg.showAlert) {
+                    tg.showAlert('Обнаружена подозрительная активность. Вы были исключены из группы.');
+                } else {
+                    alert('Обнаружена подозрительная активность. Вы были исключены из группы.');
+                }
+                if (tg && tg.close) {
+                    tg.close();
+                }
+                return;
+            }
+
+            const text = document.getElementById('reviewText')?.value.trim() || '';
+            const review = {
+                type,
+                text,
+                authorId: currentUserId,
+                date: new Date().toISOString()
+            };
+
+            try {
+                const response = await fetch(`${CONFIG.API_URL}/reviews`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ userId, review })
+                });
+
+                if (response.ok) {
+                    reviews[userId] = reviews[userId] || {};
+                    reviews[userId][currentUserId] = review;
+                    
+                    if (tg && tg.HapticFeedback) {
+                        tg.HapticFeedback.notificationOccurred('success');
+                    }
+                    
+                    displayParticipants();
+                    updateTopLists();
+                    openUserModal(userId);
+                }
+            } catch (error) {
+                console.error('Ошибка сохранения отзыва:', error);
+            }
+        }
+
+        async function changeReviewToPositive(userId) {
+            if (!reviews[userId] || !reviews[userId][currentUserId]) return;
+
+            reviews[userId][currentUserId].type = 'positive';
+            
+            try {
+                await fetch(`${CONFIG.API_URL}/reviews`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        userId, 
+                        review: reviews[userId][currentUserId] 
+                    })
+                });
+
+                if (tg && tg.HapticFeedback) {
+                    tg.HapticFeedback.impactOccurred('medium');
+                }
+                
+                displayParticipants();
+                updateTopLists();
+                openUserModal(userId);
+            } catch (error) {
+                console.error('Ошибка изменения отзыва:', error);
+            }
+        }
+
+        async function deleteReview(userId) {
+            if (!reviews[userId] || !reviews[userId][currentUserId]) return;
+
+            try {
+                const response = await fetch(`${CONFIG.API_URL}/reviews/${userId}/${currentUserId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    delete reviews[userId][currentUserId];
+                    if (Object.keys(reviews[userId]).length === 0) {
+                        delete reviews[userId];
+                    }
+                    
+                    if (tg && tg.HapticFeedback) {
+                        tg.HapticFeedback.impactOccurred('light');
+                    }
+                    
+                    displayParticipants();
+                    updateTopLists();
+                    openUserModal(userId);
+                }
+            } catch (error) {
+                console.error('Ошибка удаления отзыва:', error);
+            }
+        }
+
+        function checkSpam() {
+            const now = Date.now();
+            const recentReviews = [];
+
+            Object.values(reviews).forEach(userReviews => {
+                Object.values(userReviews).forEach(review => {
+                    if (review.authorId === currentUserId) {
+                        const reviewTime = new Date(review.date).getTime();
+                        if (now - reviewTime < CONFIG.SPAM_TIME_WINDOW) {
+                            recentReviews.push(review);
+                        }
+                    }
+                });
+            });
+
+            return recentReviews.length >= CONFIG.SPAM_THRESHOLD;
+        }
+    </script>
+</body>
+</html>
